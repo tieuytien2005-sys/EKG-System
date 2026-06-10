@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Hệ Thống Khuyến Nghị Lộ Trình Học Tập Cá Nhân Hóa
 ## Educational Knowledge Graph (EKG)
 
@@ -39,3 +40,6 @@ npm run dev
 #### 3. Neo4j
 - Cài Neo4j Desktop hoặc dùng Docker
 - Cấu hình trong `backend/.env`
+=======
+
+
