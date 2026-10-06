@@ -1,0 +1,30 @@
+# Node / Frontend dependencies & build
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+.env.local
+
+# Python / Backend virtual environments & cache
+venv/
+.venv/
+backend/venv/
+backend/.venv/
+__pycache__/
+backend/**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment files (giữ lại .env.example)
+.env
+*.env
+backend/.env
+frontend/.env
+!.env.example
+!backend/.env.example
+
+# Log & OS generated files
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # Database Graph (Neo4j)
+  neo4j_db:
+    image: neo4j:5
+    container_name: ekg_neo4j
+    ports:
+      - "7474:7474" # Giao diện UI Web
+      - "7687:7687" # Bolt port cho ứng dụng kết nối
+    environment:
+      - NEO4J_AUTH=neo4j/12345678 # Mật khẩu theo config.py của bạn
+      - NEO4J_PLUGINS=["apoc"] # Optional, nếu bạn cần APOC
+    volumes:
+      - neo4j_data:/data
+    networks:
+      - ekg_network
+    healthcheck:
+      test: ["CMD", "neo4j", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend (FastAPI)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ekg_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - NEO4J_URI=bolt://neo4j_db:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASSWORD=12345678
+      - JWT_SECRET_KEY=ekg-secret-key-change-in-production
+    depends_on:
+      neo4j_db:
+        condition: service_healthy
+    networks:
+      - ekg_network
+    volumes:
+      # Mount code để hỗ trợ hot-reload trong môi trường dev (tùy chọn)
+      - ./backend:/app
+
+  # Frontend (React + Vite)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ekg_frontend
+    ports:
+      - "8080:80" # Map host port 8080 vào container port 80 (nginx)
+    depends_on:
+      - backend
+    networks:
+      - ekg_network
+
+volumes:
+  neo4j_data:
+
+networks:
+  ekg_network:
+    driver: bridge
